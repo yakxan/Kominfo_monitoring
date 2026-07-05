@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - NetMon Monitoring System</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        /* STYLE SAMA SEPERTI SEBELUMNYA */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: #fff;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .brand-logo i {
+            font-size: 40px;
+            color: #6f42c1;
+            background: #f0ebff;
+            padding: 12px;
+            border-radius: 16px;
+        }
+
+        .brand-name {
+            font-size: 28px;
+            color: #1a1a3a;
+            font-weight: 700;
+        }
+
+        .login-header h2 {
+            font-size: 22px;
+            color: #1a1a3a;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .login-header p {
+            font-size: 13px;
+            color: #888;
+            margin-top: 5px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1a3a;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a178df;
+            font-size: 18px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            background: #fafafa;
+            font-size: 14px;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #6f42c1;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.1);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            margin-bottom: 25px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .forgot-pass {
+            color: #6f42c1;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6f42c1, #a178df);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(111, 66, 193, 0.3);
+        }
+
+        .alert-error {
+            background: #fce8e6;
+            color: #d93025;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+        }
+
+        .alert-error.show {
+            display: flex;
+        }
+
+        .alert-error i {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="brand-logo">
+            <i class='bx bx-network-chart'></i>
+            <span class="brand-name">NetMon</span>
+        </div>
+        <div class="login-header">
+            <h2>Selamat Datang</h2>
+            <p>Silakan login untuk mengakses dashboard monitoring</p>
+        </div>
+
+        <div class="alert-error" id="alert-error">
+            <i class='bx bx-error-circle'></i>
+            <span id="error-message"></span>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username / Email</label>
+                <div class="input-wrapper">
+                    <i class='bx bx-user'></i>
+                    <input type="text" id="username" placeholder="Masukkan username atau email" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <i class='bx bx-lock-alt'></i>
+                    <input type="password" id="password" placeholder="Masukkan password" required>
+                </div>
+            </div>
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" id="remember"> Ingat saya
+                </label>
+                <a href="#" class="forgot-pass" onclick="alert('Hubungi administrator untuk reset password')">Lupa password?</a>
+            </div>
+            <button type="submit" class="btn-login">Login ke Dashboard</button>
+        </form>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const alertBox = document.getElementById('alert-error');
+        const errorMessage = document.getElementById('error-message');
+
+        if (localStorage.getItem('rememberMe') === 'true' && localStorage.getItem('userData')) {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            const loginTime = localStorage.getItem('loginTime');
+            if (loginTime && (Date.now() - parseInt(loginTime)) < 8 * 60 * 60 * 1000) {
+                window.location.href = 'index.html';
+            }
+        }
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+
+            alertBox.classList.remove('show');
+
+            if (!username || !password) {
+                showError('Username dan password harus diisi!');
+                return;
+            }
+
+            const submitBtn = loginForm.querySelector('.btn-login');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Memproses...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('api/login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    sessionStorage.setItem('userData', JSON.stringify(result.user));
+                    sessionStorage.setItem('userId', result.user.id);
+                    sessionStorage.setItem('userRole', result.user.role);
+                    
+                    if (remember) {
+                        localStorage.setItem('rememberMe', 'true');
+                        localStorage.setItem('userData', JSON.stringify(result.user));
+                        localStorage.setItem('loginTime', Date.now().toString());
+                    }
+                    
+                    window.location.href = 'index.html';
+                } else {
+                    showError(result.message || 'Login gagal! Periksa username dan password Anda.');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                // Fallback demo
+                if (username === 'admin' && password === 'admin123') {
+                    const demoUser = {
+                        id: 1,
+                        username: 'admin',
+                        full_name: 'Administrator NetMon',
+                        email: 'admin@netmon.id',
+                        role: 'super_admin'
+                    };
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    sessionStorage.setItem('userData', JSON.stringify(demoUser));
+                    if (remember) {
+                        localStorage.setItem('rememberMe', 'true');
+                        localStorage.setItem('userData', JSON.stringify(demoUser));
+                        localStorage.setItem('loginTime', Date.now().toString());
+                    }
+                    window.location.href = 'index.html';
+                } else {
+                    showError('Koneksi ke server gagal. Gunakan admin/admin123 untuk demo.');
+                }
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            alertBox.classList.add('show');
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

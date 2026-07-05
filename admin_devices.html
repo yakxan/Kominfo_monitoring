@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Perangkat - NetMon Admin</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        /* ===== SEMUA STYLE DIPINDAHKAN KE SINI ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f4f5f7;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .header h1 {
+            color: #1a1a3a;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6f42c1, #a178df);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(111,66,193,0.3);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #1a1a3a;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6f42c1;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .modal-footer .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-up { background: #e8f5e9; color: #28a745; }
+        .status-down { background: #ffebee; color: #dc3545; }
+        .status-warning { background: #fff3e0; color: #ff9800; }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 300px;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            color: #6f42c1;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Tabel empty state */
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn"><i class='bx bx-arrow-back'></i> Kembali ke Dashboard</a>
+        
+        <div class="header">
+            <h1><i class='bx bx-server'></i> Kelola Perangkat Jaringan</h1>
+            <button class="btn btn-primary" onclick="openModal()">
+                <i class='bx bx-plus'></i> Tambah Perangkat
+            </button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari perangkat..." onkeyup="searchDevices()">
+        </div>
+
+        <table id="devicesTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Perangkat</th>
+                    <th>IP Address</th>
+                    <th>Lokasi</th>
+                    <th>Status</th>
+                    <th>Bandwidth</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="devicesTableBody">
+                <tr>
+                    <td colspan="7" class="empty-state">Memuat data...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal Tambah/Edit -->
+    <div id="deviceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Perangkat</h3>
+                <button onclick="closeModal()">&times;</button>
+            </div>
+            <form id="deviceForm">
+                <input type="hidden" id="deviceId">
+                <div class="form-group">
+                    <label>Nama Perangkat</label>
+                    <input type="text" id="deviceName" required>
+                </div>
+                <div class="form-group">
+                    <label>IP Address</label>
+                    <input type="text" id="ipAddress" required>
+                </div>
+                <div class="form-group">
+                    <label>Lokasi</label>
+                    <input type="text" id="locationName">
+                </div>
+                <div class="form-group">
+                    <label>Latitude</label>
+                    <input type="number" id="latitude" step="any">
+                </div>
+                <div class="form-group">
+                    <label>Longitude</label>
+                    <input type="number" id="longitude" step="any">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status">
+                        <option value="UP">UP</option>
+                        <option value="DOWN">DOWN</option>
+                        <option value="WARNING">WARNING</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Bandwidth</label>
+                    <input type="text" id="bandwidth" placeholder="Contoh: 100 Mbps">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentEditId = null;
+
+        document.addEventListener('DOMContentLoaded', loadDevices);
+
+        async function loadDevices() {
+            try {
+                const response = await fetch('api/crud_devices.php?action=get_all');
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderTable(result.data);
+                } else {
+                    showError('Gagal memuat data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                const demoData = [
+                    { id: 1, device_name: 'Gateway Utama', ip_address: '192.168.1.1', location_name: 'Kendari', status: 'UP', bandwidth: '100 Mbps' },
+                    { id: 2, device_name: 'Router Distribution', ip_address: '10.20.30.1', location_name: 'Konawe', status: 'UP', bandwidth: '50 Mbps' },
+                    { id: 3, device_name: 'Switch Core', ip_address: '172.16.0.1', location_name: 'Kolaka', status: 'DOWN', bandwidth: '-' }
+                ];
+                renderTable(demoData);
+            }
+        }
+
+        function renderTable(devices) {
+            const tbody = document.getElementById('devicesTableBody');
+            if (!devices || devices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Tidak ada data</td></tr>';
+                return;
+            }
+
+            let html = '';
+            devices.forEach(device => {
+                const statusClass = device.status === 'UP' ? 'status-up' : (device.status === 'DOWN' ? 'status-down' : 'status-warning');
+                html += `
+                    <tr>
+                        <td>${device.id}</td>
+                        <td>${escapeHtml(device.device_name)}</td>
+                        <td>${escapeHtml(device.ip_address)}</td>
+                        <td>${escapeHtml(device.location_name || '-')}</td>
+                        <td><span class="status-badge ${statusClass}">${device.status}</span></td>
+                        <td>${escapeHtml(device.bandwidth || '-')}</td>
+                        <td class="action-buttons">
+                            <button class="btn btn-warning btn-sm" onclick="editDevice(${device.id})">
+                                <i class='bx bx-edit'></i> Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteDevice(${device.id})">
+                                <i class='bx bx-trash'></i> Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function searchDevices() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#devicesTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchText) ? '' : 'none';
+            });
+        }
+
+        function openModal(device = null) {
+            const modal = document.getElementById('deviceModal');
+            const modalTitle = document.getElementById('modalTitle');
+            
+            if (device) {
+                modalTitle.textContent = 'Edit Perangkat';
+                document.getElementById('deviceId').value = device.id;
+                document.getElementById('deviceName').value = device.device_name;
+                document.getElementById('ipAddress').value = device.ip_address;
+                document.getElementById('locationName').value = device.location_name || '';
+                document.getElementById('latitude').value = device.latitude || '';
+                document.getElementById('longitude').value = device.longitude || '';
+                document.getElementById('status').value = device.status;
+                document.getElementById('bandwidth').value = device.bandwidth || '';
+            } else {
+                modalTitle.textContent = 'Tambah Perangkat';
+                document.getElementById('deviceForm').reset();
+                document.getElementById('deviceId').value = '';
+            }
+            
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('deviceModal').classList.remove('show');
+        }
+
+        async function editDevice(id) {
+            try {
+                const response = await fetch(`api/crud_devices.php?action=get_one&id=${id}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    openModal(result.data);
+                } else {
+                    alert('Gagal mengambil data device');
+                }
+            } catch (error) {
+                alert('Gagal mengambil data device');
+            }
+        }
+
+        async function deleteDevice(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus perangkat ini?')) {
+                try {
+                    const response = await fetch(`api/crud_devices.php?id=${id}`, {
+                        method: 'DELETE'
+                    });
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('Perangkat berhasil dihapus');
+                        loadDevices();
+                    } else {
+                        alert('Gagal menghapus perangkat');
+                    }
+                } catch (error) {
+                    alert('Gagal terhubung ke server');
+                }
+            }
+        }
+
+        document.getElementById('deviceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const deviceData = {
+                device_name: document.getElementById('deviceName').value,
+                ip_address: document.getElementById('ipAddress').value,
+                location_name: document.getElementById('locationName').value,
+                latitude: parseFloat(document.getElementById('latitude').value) || 0,
+                longitude: parseFloat(document.getElementById('longitude').value) || 0,
+                status: document.getElementById('status').value,
+                bandwidth: document.getElementById('bandwidth').value
+            };
+            
+            const deviceId = document.getElementById('deviceId').value;
+            const method = deviceId ? 'PUT' : 'POST';
+            const url = deviceId ? `api/crud_devices.php?id=${deviceId}` : 'api/crud_devices.php';
+            
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(deviceData)
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(deviceId ? 'Perangkat berhasil diupdate' : 'Perangkat berhasil ditambahkan');
+                    closeModal();
+                    loadDevices();
+                } else {
+                    alert('Gagal menyimpan perangkat');
+                }
+            } catch (error) {
+                alert('Gagal terhubung ke server');
+                closeModal();
+                loadDevices();
+            }
+        });
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showError(message) {
+            alert(message);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css?v=100">
+    <title>NetMon Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="text-wrapper">
+                    <h1 class="brand-name"><i class='bx bx-network-chart'></i> NetMon</h1>
+                    <p class="tagline">Sistem Monitoring<br>Jaringan</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-menu">
+            <div class="nav-indicator" id="indicator"></div> 
+            <div class="nav-item"><a href="#" class="nav-link active" data-section="dashboard"><i class='bx bxs-dashboard'></i><span>Dashboard</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="monitoring"><i class='bx bx-cog'></i><span>Monitoring</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="peta"><i class='bx bx-map-alt'></i><span>Peta Hotspot</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="kontrol"><i class='bx bx-cloud'></i><span>IP Perangkat Kantor</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="laporan"><i class='bx bx-file'></i><span>Laporan</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="logs"><i class='bx bx-history'></i><span>System Logs</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="pengguna"><i class='bx bx-user-circle'></i><span>Pengguna</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="pengaturan"><i class='bx bx-wrench'></i><span>Pengaturan</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" data-section="kontak"><i class='bx bx-phone'></i><span>Kontak</span></a></div>
+            <div class="nav-item"><a href="#" class="nav-link" id="logoutBtn"><i class='bx bx-log-out'></i><span>Keluar</span></a></div>
+        </div>
+
+        <div class="status-card">
+            <div class="status-title">Status Jaringan<br>Keseluruhan</div>
+            <div class="circle-chart">
+                <div class="circle-content">
+                    <span class="percent-text" id="sidebarPercent">0%</span>
+                    <span class="sub-text">UP</span>
+                </div>
+            </div>
+            <div class="status-detail">
+                <div class="status-row">
+                    <div class="status-label"><span class="dot dot-up"></span> UP</div>
+                    <div class="status-value" id="sidebarUp">0</div>
+                </div>
+                <div class="status-row">
+                    <div class="status-label"><span class="dot dot-down"></span> DOWN</div>
+                    <div class="status-value" id="sidebarDown">0</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="header-container">
+            <div class="title-area">
+                <h1>Dashboard Monitoring <span class="live-badge">Live</span></h1>
+            </div>
+            <div class="user-controls">
+                <div class="date-picker" id="current-date">
+                    Memuat tanggal... <i class='bx bx-calendar'></i>
+                </div>
+                <div class="icon-btn">
+                    <i class='bx bx-bell'></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                <div class="profile-area" onclick="openProfileModal()">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=6f42c1&color=fff&rounded=true" alt="Admin Profile" class="profile-img" id="headerAvatar">
+                    <div class="profile-info">
+                        <span id="headerName">Admin</span>
+                        <small id="headerRole">Administrator</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================= DASHBOARD ================= -->
+        <section id="dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="card-header"><div class="card-icon icon-blue"><i class='bx bx-group'></i></div><div class="card-label">User Aktif Saat Ini</div></div>
+                    <div class="card-value" id="dashActiveUsers">0</div>
+                    <small>Total terdaftar: <span id="dashTotalUsers">0</span></small>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon icon-blue"><i class='bx bx-data'></i></div><div class="card-label">Bandwidth Jaringan</div></div>
+                    <div class="card-value" id="dashBandwidth">0 <small>Mbps</small></div>
+                    <small>Real-time network traffic</small>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-icon icon-blue"><i class='bx bx-server'></i></div><div class="card-label">Total Perangkat Terpantau</div></div>
+                    <div class="card-value" id="dashTotalDevices">0</div>
+                    <small>Laptop & PC Kantor</small>
+                </div>
+            </div>
+            
+            <div class="dashboard-lower-section">
+                <div style="display:flex; flex-direction:column; gap:24px;">
+                    <div class="chart-box" style="flex:1;">
+                        <div class="card-title-row" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h2 class="card-title">📈 Monitoring Bandwidth (24 Jam)</h2>
+                            <button class="btn-primary btn-sm" onclick="loadDashboardStats()"><i class='bx bx-refresh'></i> Refresh</button>
+                        </div>
+                        <div class="chart-container chart-wrapper">
+                            <canvas id="dashboardBandwidthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="user-status-box" style="flex:1;">
+                        <div class="card-title-row" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h2 class="card-title">📋 Log Aktivitas Terbaru</h2>
+                            <button class="btn-primary btn-sm" onclick="loadDashboardLogs()"><i class='bx bx-refresh'></i> Refresh</button>
+                        </div>
+                        <div style="max-height:250px; overflow-y:auto;">
+                            <table class="table" id="dash-logs-table" style="font-size:13px;">
+                                <thead>
+                                    <tr>
+                                        <th>Waktu</th>
+                                        <th>Tipe</th>
+                                        <th>Pesan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashLogsBody">
+                                    <tr><td colspan="3" class="empty-state">Memuat log terbaru...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display:flex; flex-direction:column; gap:24px;">
+                    <div class="user-status-box">
+                        <div class="card-title-row" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h2 class="card-title">💻 IP Perangkat Kantor (Aktif)</h2>
+                            <a href="#" onclick="switchSection('kontrol')" class="btn-secondary btn-sm">Lihat Semua</a>
+                        </div>
+                        <div id="dash-iot-container" style="display:grid; grid-template-columns:1fr; gap:10px; max-height:300px; overflow-y:auto;">
+                            <p class="loading-msg" style="padding:15px;">Memuat perangkat...</p>
+                        </div>
+                    </div>
+
+                    <div class="user-status-box" style="flex:1;">
+                        <div class="card-title-row" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h2 class="card-title">📍 Peta Mini Hotspot</h2>
+                            <a href="#" onclick="switchSection('peta')" class="btn-secondary btn-sm">Lihat Peta Penuh</a>
+                        </div>
+                        <div id="map-dashboard" class="map-sm" style="height:220px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MONITORING ================= -->
+        <section id="monitoring" class="content-section">
+            <div class="section-header">
+                <h2><i class='bx bx-cog'></i> Monitoring Jaringan Kominfo</h2>
+                <p>Pantau status koneksi 5 Router Kominfo secara real-time</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-blue"><i class='bx bx-user'></i></div>
+                        <div class="card-label">User Aktif</div>
+                    </div>
+                    <div class="card-value" id="active-users">0</div>
+                    <small>Total: <span id="total-users">0</span> user terdaftar</small>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-blue"><i class='bx bx-data'></i></div>
+                        <div class="card-label">Bandwidth Jaringan</div>
+                    </div>
+                    <div class="card-value" id="bandwidth-usage">0 <small>Mbps</small></div>
+                    <small>Upload: <span id="upload-speed">0</span> Mbps | Download: <span id="download-speed">0</span> Mbps</small>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-blue"><i class='bx bx-server'></i></div>
+                        <div class="card-label">Router Online</div>
+                    </div>
+                    <div class="card-value" id="total-devices">0</div>
+                    <small>Sinyal: <span id="signal-strength">0%</span></small>
+                </div>
+            </div>
+            
+            <!-- Status Router Kominfo -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class='bx bx-wifi'></i> Status Router Kominfo</h3>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-primary btn-sm" onclick="pingKominfoRouters()">
+                            <i class='bx bx-refresh'></i> Cek Status
+                        </button>
+                        <button class="btn-secondary btn-sm" onclick="refreshHistory()">
+                            <i class='bx bx-history'></i> Riwayat
+                        </button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table" id="devices-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Router</th>
+                                <th>IP Address</th>
+                                <th>Status</th>
+                                <th>Latency</th>
+                                <th>Terakhir Cek</th>
+                            </tr>
+                        </thead>
+                        <tbody id="devices-table-body">
+                            <tr><td colspan="6" class="empty-state">Memuat data router...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class='bx bx-line-chart'></i> Grafik Bandwidth (24 Jam Terakhir)</h3>
+                </div>
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="bandwidthChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class='bx bx-history'></i> Riwayat Monitoring</h3>
+                    <button class="btn-primary btn-sm" onclick="refreshHistory()">
+                        <i class='bx bx-refresh'></i> Refresh
+                    </button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table" id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Total User</th>
+                                <th>User Aktif</th>
+                                <th>Bandwidth</th>
+                                <th>Router Online</th>
+                                <th>Sinyal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <tr><td colspan="6" class="empty-state">Memuat riwayat...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PETA HOTSPOT ================= -->
+        <section id="peta" class="content-section">
+            <div class="hotspot-dashboard">
+                <div class="header-area">
+                    <div class="title-box">
+                        <h1><i class='bx bx-map-pin'></i> Peta Hotspot Kendari</h1>
+                        <p>📍 Kelola titik akses & lokasi strategis • Sulawesi Tenggara</p>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="btn btn-primary" id="tambahModeBtn">
+                            <i class='bx bx-plus-circle'></i> Mode Tambah
+                        </button>
+                        <button class="btn btn-outline" id="refreshBtn">
+                            <i class='bx bx-refresh'></i> Refresh Peta
+                        </button>
+                        <button class="btn btn-danger" id="hapusSemuaBtn">
+                            <i class='bx bx-trash-alt'></i> Hapus Semua
+                        </button>
+                    </div>
+                </div>
+
+                <div class="map-card">
+                    <div id="map-hotspot" class="map-lg"></div>
+                </div>
+
+                <div class="list-card">
+                    <div class="list-header">
+                        <h3><i class='bx bx-current-location'></i> Daftar Titik Hotspot</h3>
+                        <span class="badge-count" id="jumlahHotspotSpan">0 titik</span>
+                    </div>
+                    <div id="lokasiListContainer" class="lokasi-list">
+                        <div class="empty-state">
+                            <i class='bx bx-map-pin' style="font-size: 2rem;"></i>
+                            <p>✨ Belum ada hotspot. Aktifkan Mode Tambah ✨</p>
+                        </div>
+                    </div>
+                    <div id="statusInfo" class="status-banner">
+                        <i class='bx bx-info-circle'></i>
+                        <span>💡 Klik "Mode Tambah" lalu klik pada peta untuk menambahkan lokasi hotspot</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SISTEM KONTROL ================= -->
+        <section id="kontrol" class="content-section">
+            <div class="ctrl-header">
+                <h2 class="ctrl-title"><i class='bx bx-cloud'></i> Monitoring Status & IP Perangkat</h2>
+                <div class="ctrl-actions">
+                    <button class="btn-primary" onclick="bukaModalTambah()"><i class='bx bx-plus'></i> Tambah IP</button>
+                    <button class="btn-primary" onclick="loadPerangkat()"><i class='bx bx-refresh'></i> Refresh Manual</button>
+                </div>
+            </div>
+            
+            <div class="stats-grid" id="iot-container">
+                <p class="loading-msg">Memuat data IP perangkat...</p>
+            </div>
+        </section>
+
+        <!-- ================= LAPORAN ================= -->
+        <section id="laporan" class="content-section">
+            <div class="section-header">
+                <h2><i class='bx bx-file'></i> Laporan Monitoring</h2>
+                <p>Download laporan monitoring jaringan WiFi Kominfo</p>
+            </div>
+            
+            <div class="laporan-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <i class='bx bx-time card-icon'></i>
+                        <h3>Laporan Real-time</h3>
+                    </div>
+                    <div class="laporan-content">
+                        <div class="laporan-item">
+                            <span>Status Koneksi</span>
+                            <span class="status-badge status-up" id="laporan-status">Online</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>User Aktif</span>
+                            <span id="laporan-users">0</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Bandwidth</span>
+                            <span id="laporan-bandwidth">0 Mbps</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Perangkat Terhubung</span>
+                            <span id="laporan-devices">0</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Kekuatan Sinyal</span>
+                            <span id="laporan-signal">0%</span>
+                        </div>
+                        <button class="btn-primary btn-sm" onclick="downloadReport('realtime')">
+                            <i class='bx bx-download'></i> Download Laporan Real-time
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class='bx bx-calendar card-icon'></i>
+                        <h3>Laporan Harian</h3>
+                    </div>
+                    <div class="laporan-content">
+                        <div class="laporan-item">
+                            <span>Tanggal</span>
+                            <span id="harian-date"></span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Total Koneksi</span>
+                            <span id="harian-koneksi">0</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Rata-rata Bandwidth</span>
+                            <span id="harian-bandwidth">0 Mbps</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Uptime</span>
+                            <span id="harian-uptime">99.7%</span>
+                        </div>
+                        <button class="btn-primary btn-sm" onclick="downloadReport('daily')">
+                            <i class='bx bx-download'></i> Download Laporan Harian
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class='bx bx-pie-chart-alt-2 card-icon'></i>
+                        <h3>Laporan Bulanan</h3>
+                    </div>
+                    <div class="laporan-content">
+                        <div class="laporan-item">
+                            <span>Bulan</span>
+                            <span id="bulanan-date"></span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Total Koneksi</span>
+                            <span id="bulanan-koneksi">0</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Data Transfer</span>
+                            <span id="bulanan-data">0 GB</span>
+                        </div>
+                        <div class="laporan-item">
+                            <span>Rata-rata User</span>
+                            <span id="bulanan-users">0</span>
+                        </div>
+                        <button class="btn-primary btn-sm" onclick="downloadReport('monthly')">
+                            <i class='bx bx-download'></i> Download Laporan Bulanan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SYSTEM LOGS ================= -->
+        <section id="logs" class="content-section">
+            <div class="section-header">
+                <h2><i class='bx bx-history'></i> System Logs</h2>
+                <p>Riwayat aktivitas dan event sistem NetMon</p>
+            </div>
+            
+            <div class="logs-mini-stats" id="logsMiniStats">
+                <div class="logs-mini-stat info">
+                    📘 Info: <span class="count" id="statInfo">0</span>
+                </div>
+                <div class="logs-mini-stat warning">
+                    ⚠️ Warning: <span class="count" id="statWarning">0</span>
+                </div>
+                <div class="logs-mini-stat error">
+                    ❌ Error: <span class="count" id="statError">0</span>
+                </div>
+                <div class="logs-mini-stat success">
+                    ✅ Success: <span class="count" id="statSuccess">0</span>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <h3><i class='bx bx-filter-alt'></i> Filter Logs</h3>
+                </div>
+                <div class="filter-form-inline">
+                    <select id="logTypeFilter" class="form-input" style="width: auto;">
+                        <option value="">Semua Tipe</option>
+                        <option value="info">📘 Info</option>
+                        <option value="warning">⚠️ Warning</option>
+                        <option value="error">❌ Error</option>
+                        <option value="success">✅ Success</option>
+                    </select>
+                    <input type="date" id="dateFrom" class="form-input" placeholder="Dari">
+                    <input type="date" id="dateTo" class="form-input" placeholder="Sampai">
+                    <input type="text" id="categoryFilter" class="form-input" placeholder="Cari kategori...">
+                    <button class="btn-primary btn-sm" onclick="applyLogFilter()">
+                        <i class='bx bx-search'></i> Filter
+                    </button>
+                    <button class="btn-secondary btn-sm" onclick="resetLogFilter()">
+                        <i class='bx bx-reset'></i> Reset
+                    </button>
+                    <button class="btn-success btn-sm" onclick="exportLogsCSV()">
+                        <i class='bx bx-download'></i> Export
+                    </button>
+                    <button class="btn-danger btn-sm" onclick="deleteOldLogsData()">
+                        <i class='bx bx-trash'></i> Hapus Lama
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class='bx bx-list-ul'></i> Daftar Log Aktivitas</h3>
+                    <button class="btn-primary btn-sm" onclick="refreshLogsData()">
+                        <i class='bx bx-refresh'></i> Refresh
+                    </button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table" id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tipe</th>
+                                <th>Kategori</th>
+                                <th>Pesan</th>
+                                <th>IP</th>
+                                <th>Waktu</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr><td colspan="7" class="empty-state">Memuat data logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-logs" id="logsPagination"></div>
+            </div>
+        </section>
+
+        <!-- ================= PENGGUNA ================= -->
+        <section id="pengguna" class="content-section">
+            <div class="section-header">
+                <h2><i class='bx bx-user-circle'></i> Manajemen Pengguna</h2>
+                <p>Kelola akun dan hak akses pengguna</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 id="userTableTitle">Daftar Pengguna</h3>
+                    <button class="btn-primary btn-sm" id="addUserBtn" onclick="openAddUserModal()">
+                        <i class='bx bx-plus'></i> Tambah Pengguna
+                    </button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table" id="users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <tr><td colspan="6" class="empty-state">Memuat data pengguna...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PENGATURAN ================= -->
+        <section id="pengaturan" class="content-section">
+            <div class="settings-app">
+                <div class="settings-sidebar">
+                    <div class="settings-header">
+                        <h1><i class='bx bx-cog'></i> Pengaturan</h1>
+                        <p>Kelola konfigurasi sistem NetMon</p>
+                    </div>
+                    <div class="settings-nav">
+                        <div class="settings-nav-item active" data-tab="umum">
+                            <i class='bx bx-globe'></i> <span>Umum</span>
+                        </div>
+                        <div class="settings-nav-item" data-tab="history">
+                            <i class='bx bx-history'></i> <span>History & Lokasi</span>
+                        </div>
+                        <div class="settings-nav-item" data-tab="backup">
+                            <i class='bx bx-data'></i> <span>Backup</span>
+                        </div>
+                        <div class="settings-nav-item" data-tab="tentang">
+                            <i class='bx bx-info-circle'></i> <span>Tentang</span>
+                            <span class="badge-beta">Beta</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-main">
+                    <div id="tab-umum" class="tab-content" style="display: block;">
+                        <div class="setting-card">
+                            <div class="setting-card-header">
+                                <h2><i class='bx bx-globe'></i> Pengaturan Umum</h2>
+                                <p>Konfigurasi waktu, zona waktu, dan bahasa sistem</p>
+                            </div>
+                            <div class="setting-card-body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Zona Waktu</label>
+                                        <select id="timezone" class="form-control">
+                                            <option value="Asia/Jakarta">WIB (Asia/Jakarta) - UTC+7</option>
+                                            <option value="Asia/Makassar" selected>WITA (Asia/Makassar) - UTC+8</option>
+                                            <option value="Asia/Jayapura">WIT (Asia/Jayapura) - UTC+9</option>
+                                        </select>
+                                        <small>Mempengaruhi waktu pada log, laporan, dan monitoring</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Format Tanggal</label>
+                                        <select id="date_format" class="form-control">
+                                            <option value="d/m/Y">DD/MM/YYYY</option>
+                                            <option value="m/d/Y">MM/DD/YYYY</option>
+                                            <option value="Y-m-d">YYYY-MM-DD</option>
+                                        </select>
+                                        <small>Format tampilan tanggal di seluruh sistem</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Format Waktu</label>
+                                        <select id="time_format" class="form-control">
+                                            <option value="24">24 Jam</option>
+                                            <option value="12">12 Jam (AM/PM)</option>
+                                        </select>
+                                        <small>Format tampilan waktu di seluruh sistem</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Bahasa / Language</label>
+                                        <select id="language" class="form-control">
+                                            <option value="id">Bahasa Indonesia</option>
+                                            <option value="en">English</option>
+                                        </select>
+                                        <small>Pilih bahasa antarmuka sistem</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Hari Pertama Minggu</label>
+                                        <select id="first_day" class="form-control">
+                                            <option value="Senin">Senin</option>
+                                            <option value="Minggu">Minggu</option>
+                                        </select>
+                                        <small>Untuk tampilan kalender dan laporan mingguan</small>
+                                    </div>
+                                </div>
+                                <div class="preview-box">
+                                    <div>
+                                        <span class="preview-label">Tanggal Sekarang:</span>
+                                        <span class="preview-value" id="previewDate">-</span>
+                                    </div>
+                                    <div>
+                                        <span class="preview-label">Waktu Sekarang:</span>
+                                        <span class="preview-value" id="previewTime">-</span>
+                                    </div>
+                                </div>
+                                <div class="info-box">
+                                    <p><i class='bx bx-info-circle'></i> Perubahan akan langsung diterapkan ke seluruh sistem monitoring.</p>
+                                </div>
+                                <div class="form-actions">
+                                    <button class="btn-primary" id="saveGeneralBtn"><i class='bx bx-save'></i> Simpan Pengaturan</button>
+                                    <button class="btn-secondary" id="resetGeneralBtn"><i class='bx bx-reset'></i> Reset ke Default</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-history" class="tab-content" style="display: none;">
+                        <div class="setting-card">
+                            <div class="setting-card-header">
+                                <h2><i class='bx bx-history'></i> Riwayat & Lokasi</h2>
+                                <p>Konfigurasi penyimpanan history dan pengaturan lokasi hotspot</p>
+                            </div>
+                            <div class="setting-card-body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Lama Penyimpanan Riwayat (Hari)</label>
+                                        <input type="number" id="history_retention_days" class="form-control" value="30" min="1" max="365">
+                                        <small>Data monitoring dan log akan otomatis dihapus setelah jangka waktu ini.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Lokasi Default Peta (Latitude)</label>
+                                        <input type="number" id="default_map_lat" class="form-control" step="any" value="-3.9987">
+                                        <small>Koordinat awal saat peta hotspot dimuat.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Lokasi Default Peta (Longitude)</label>
+                                        <input type="number" id="default_map_lng" class="form-control" step="any" value="122.5075">
+                                        <small>Koordinat awal saat peta hotspot dimuat.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Radius Tampilan Peta (Zoom Level)</label>
+                                        <select id="default_map_zoom" class="form-control">
+                                            <option value="10">10 (Kota)</option>
+                                            <option value="13" selected>13 (Kecamatan)</option>
+                                            <option value="15">15 (Jalan)</option>
+                                            <option value="18">18 (Bangunan)</option>
+                                        </select>
+                                        <small>Tingkat zoom default untuk peta hotspot.</small>
+                                    </div>
+                                </div>
+
+                                <div class="info-box" style="background:#fefce8; border-left-color:#f59e0b; margin-top:20px;">
+                                    <p><i class='bx bx-info-circle'></i> <strong>Data Riwayat saat ini:</strong> <span id="history_data_count">Memuat...</span> entri.</p>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button class="btn-primary" id="saveHistoryBtn"><i class='bx bx-save'></i> Simpan Pengaturan</button>
+                                    <button class="btn-danger" id="clearHistoryBtn"><i class='bx bx-trash'></i> Hapus Semua Riwayat</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-backup" class="tab-content" style="display: none;">
+                        <div class="setting-card">
+                            <div class="setting-card-header">
+                                <h2><i class='bx bx-data'></i> Database & Backup</h2>
+                                <p>Kelola pencadangan data database</p>
+                            </div>
+                            <div class="setting-card-body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Jadwal Backup Otomatis</label>
+                                        <select id="auto_backup_schedule" class="form-control">
+                                            <option value="daily">Setiap Hari</option>
+                                            <option value="weekly" selected>Setiap Minggu</option>
+                                            <option value="monthly">Setiap Bulan</option>
+                                            <option value="disabled">Nonaktifkan</option>
+                                        </select>
+                                        <small>Jadwal backup otomatis untuk database.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Lokasi Folder Backup</label>
+                                        <input type="text" id="backup_folder_path" class="form-control" value="C:/xampp/htdocs/projek_python/backup/">
+                                        <small>Folder tempat file backup disimpan.</small>
+                                    </div>
+                                </div>
+
+                                <div class="info-box" style="background:#eff6ff; border-left-color:#3b82f6; margin-top:20px;">
+                                    <p><i class='bx bx-info-circle'></i> <strong>Status Backup:</strong> <span id="backup_status">Memuat status...</span></p>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button class="btn-primary" id="backupNowBtn"><i class='bx bx-cloud-upload'></i> Backup Sekarang</button>
+                                    <button class="btn-secondary" id="restoreBackupBtn"><i class='bx bx-cloud-download'></i> Pulihkan Data</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-tentang" class="tab-content" style="display: none;">
+                        <div class="setting-card">
+                            <div class="setting-card-header">
+                                <h2><i class='bx bx-info-circle'></i> Tentang NetMon</h2>
+                                <p>Informasi versi sistem dan pengembang</p>
+                            </div>
+                            <div class="setting-card-body">
+                                <div class="about-content">
+                                    <div class="about-logo">
+                                        <i class='bx bx-network-chart'></i>
+                                        <h2>NetMon v1.0</h2>
+                                        <p>Sistem Monitoring Jaringan</p>
+                                    </div>
+                                    <p style="margin-top:20px; color:#64748b;">Dikembangkan oleh NetMon Team.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="toast" class="toast-notification">
+                <i class='bx bx-check-circle'></i>
+                <span id="toastMessage">Berhasil!</span>
+            </div>
+        </section>
+
+        <!-- ================= KONTAK ================= -->
+        <section id="kontak" class="content-section">
+            <div class="section-header">
+                <h2><i class='bx bx-phone'></i> Kontak</h2>
+                <p>Informasi kontak Dinas Komunikasi dan Informatika Provinsi Sulawesi Tenggara</p>
+            </div>
+
+            <div class="kontak-wrapper">
+                <div class="kontak-box">
+                    <div class="kontak-icon">
+                        <i class='bx bx-map-pin'></i>
+                    </div>
+                    <div class="kontak-text-content">
+                        <div class="kontak-label">Alamat Kantor</div>
+                        <div class="kontak-desc">Jl. H. Abdullah Silondae No.133</div>
+                        <div class="kontak-desc">Kendari, Kode Pos 93111, Sulawesi Tenggara</div>
+                    </div>
+                </div>
+
+                <div class="kontak-box">
+                    <div class="kontak-icon">
+                        <i class='bx bx-envelope'></i>
+                    </div>
+                    <div class="kontak-text-content">
+                        <div class="kontak-label">Email</div>
+                        <a href="mailto:diskominfo@sultraprov.go.id" class="kontak-link">
+                            <i class='bx bx-envelope'></i> diskominfo@sultraprov.go.id
+                        </a>
+                    </div>
+                </div>
+
+                <div class="kontak-box">
+                    <div class="kontak-icon">
+                        <i class='bx bx-globe'></i>
+                    </div>
+                    <div class="kontak-text-content">
+                        <div class="kontak-label">Website Resmi</div>
+                        <a href="https://sultraprov.go.id" target="_blank" class="kontak-link">
+                            <i class='bx bx-link-external'></i> sultraprov.go.id
+                        </a>
+                    </div>
+                </div>
+
+                <div class="kontak-box">
+                    <div class="kontak-icon">
+                        <i class='bx bx-time-five'></i>
+                    </div>
+                    <div class="kontak-text-content">
+                        <div class="kontak-label">Jam Pelayanan</div>
+                        <div class="jam-row">
+                            <span>☀️</span>
+                            <span>Senin - Kamis : 08.00 - 15.30 WITA</span>
+                        </div>
+                        <div class="jam-row">
+                            <span>🌙</span>
+                            <span>Jumat : 08.00 - 15.00 WITA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kontak-box sosmed-box">
+                    <div class="sosmed-header">
+                        <i class='bx bx-share-alt'></i>
+                        <span>Media Sosial Resmi</span>
+                    </div>
+                    <div class="sosmed-grid">
+                        <a href="https://sultraprov.go.id" target="_blank" class="sosmed-item">
+                            <div class="sosmed-circle"><i class='bx bx-globe'></i></div>
+                            <span>Website</span>
+                        </a>
+                        <a href="https://www.youtube.com/c/dinaskominfosultra" target="_blank" class="sosmed-item">
+                            <div class="sosmed-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></div>
+                            <span>YouTube</span>
+                        </a>
+                        <a href="https://www.tiktok.com/@dinaskominfo.sultra" target="_blank" class="sosmed-item">
+                            <div class="sosmed-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="#000000"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.79 1.53V6.77a4.85 4.85 0 0 1-1.02-.08z"/></svg></div>
+                            <span>TikTok</span>
+                        </a>
+                        <a href="https://www.instagram.com/kominfo.sultra" target="_blank" class="sosmed-item">
+                            <div class="sosmed-circle"><svg width="24" height="24" viewBox="0 0 24 24"><defs><radialGradient id="ig1" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="5%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient></defs><path fill="url(#ig1)" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></div>
+                            <span>Instagram</span>
+                        </a>
+                        <a href="https://www.facebook.com/kominfoprovsultra" target="_blank" class="sosmed-item">
+                            <div class="sosmed-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></div>
+                            <span>Facebook</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="kontak-box map-box">
+                    <div class="map-header">
+                        <i class='bx bx-map-pin'></i>
+                        <div class="map-title">Peta Lokasi Kantor Dinas Kominfo Provinsi SULTRA - Kendari</div>
+                        <div class="map-subtitle">Jl. H. Abdullah Silondae No.133, Kendari, Sulawesi Tenggara</div>
+                    </div>
+                    <a href="https://maps.google.com/?q=Jl.+H.+Abdullah+Silondae+No.133+Kendari+Sulawesi+Tenggara" target="_blank" class="map-btn">
+                        <i class='bx bx-directions'></i> Buka di Google Maps
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+    <div id="userModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="userModalTitle">Tambah Pengguna</h3>
+                <button class="close-modal-btn" onclick="closeUserModal()">&times;</button>
+            </div>
+            <form id="userForm" onsubmit="saveUser(event)">
+                <input type="hidden" id="userId">
+                <div class="form-group-pws"><label>Username</label><input type="text" id="username" class="form-input" required></div>
+                <div class="form-group-pws"><label>Email</label><input type="email" id="email" class="form-input" required></div>
+                <div class="form-group-pws"><label>Nama Lengkap</label><input type="text" id="fullName" class="form-input" required></div>
+                <div class="form-group-pws"><label>Role</label><select id="role" class="form-input"><option value="guest">Guest</option><option value="operator">Operator</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></div>
+                <div class="form-group-pws"><label>Status</label><select id="status" class="form-input"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+                <div class="form-group-pws"><label>Password</label><input type="password" id="password" class="form-input" placeholder="Kosongkan jika tidak ingin mengubah"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-batal" onclick="closeUserModal()">Batal</button>
+                    <button type="submit" class="btn-simpan-pws">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="modalTambah" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class='bx bx-plus'></i> Tambah Perangkat</h3>
+                <button class="close-modal-btn" onclick="tutupModalTambah()">&times;</button>
+            </div>
+            <form id="formTambah" onsubmit="simpanPerangkat(event)">
+                <div class="form-group-pws"><label>Nama Perangkat</label><input type="text" id="inputNama" class="form-input" required></div>
+                <div class="form-group-pws"><label>Jenis</label><select id="inputJenis" class="form-input"><option value="Laptop">Laptop</option><option value="PC">PC</option></select></div>
+                <div class="form-group-pws"><label>IP Address</label><input type="text" id="inputIP" class="form-input" required></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-batal" onclick="tutupModalTambah()">Batal</button>
+                    <button type="submit" class="btn-simpan-pws">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class='bx bx-user'></i> Profil Saya</h3>
+                <button class="close-modal-btn" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <div id="profileContent">
+                <div class="profile-avatar-container">
+                    <img src="https://ui-avatars.com/api/?name=User&background=6f42c1&color=fff&rounded=true&size=100" 
+                         id="profileAvatar" alt="Profile Avatar" class="profile-avatar-img">
+                </div>
+                <div class="form-group-pws">
+                    <label>Username</label>
+                    <input type="text" id="profileUsername" class="form-input" readonly placeholder="Username">
+                </div>
+                <div class="form-group-pws">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="profileFullName" class="form-input" readonly placeholder="Nama lengkap">
+                </div>
+                <div class="form-group-pws">
+                    <label>Email</label>
+                    <input type="email" id="profileEmail" class="form-input" readonly placeholder="Email">
+                </div>
+                <div class="form-group-pws">
+                    <label>Role</label>
+                    <input type="text" id="profileRole" class="form-input" readonly placeholder="Role">
+                </div>
+                <div class="form-group-pws">
+                    <label>Status</label>
+                    <input type="text" id="profileStatus" class="form-input" readonly placeholder="Status">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-batal" onclick="closeProfileModal()">Tutup</button>
+                    <button type="button" class="btn-primary" onclick="openEditProfile()">Edit Profil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="editProfileModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class='bx bx-edit'></i> Edit Profil</h3>
+                <button class="close-modal-btn" onclick="closeEditProfileModal()">&times;</button>
+            </div>
+            <form id="editProfileForm" onsubmit="saveProfile(event)">
+                <div class="form-group-pws">
+                    <label for="editFullName">Nama Lengkap</label>
+                    <input type="text" id="editFullName" class="form-input" required placeholder="Masukkan nama lengkap">
+                </div>
+                <div class="form-group-pws">
+                    <label for="editEmail">Email</label>
+                    <input type="email" id="editEmail" class="form-input" required placeholder="Masukkan email">
+                </div>
+                <div class="form-group-pws">
+                    <label for="editPassword">Password Baru</label>
+                    <input type="password" id="editPassword" class="form-input" placeholder="Kosongkan jika tidak ingin mengubah">
+                </div>
+                <div class="form-group-pws">
+                    <label for="editConfirmPassword">Konfirmasi Password</label>
+                    <input type="password" id="editConfirmPassword" class="form-input" placeholder="Ketik ulang password">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-batal" onclick="closeEditProfileModal()">Batal</button>
+                    <button type="submit" class="btn-simpan-pws">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
